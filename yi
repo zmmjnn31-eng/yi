@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>网址管理导航</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f6f7fb;
+    margin: 0; padding: 0;
+}
+.container {
+    width: 90%; max-width: 700px;
+    margin: auto; padding-top: 20px;
+}
+h2 { text-align: center; }
+
+input, button {
+    padding: 10px; border-radius: 6px; border: 1px solid #ddd;
+    font-size: 16px;
+}
+button {
+    background: #4CAF50; color: white; border: none; cursor: pointer;
+}
+button:hover { background: #45a049; }
+
+.site-item {
+    background: white; padding: 15px;
+    border-radius: 8px; margin-top: 10px;
+    display: flex; justify-content: space-between; align-items: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+a { color: #3498db; font-weight: bold; text-decoration: none; }
+.action-btns button {
+    margin-left: 8px; padding: 6px 10px; font-size: 14px;
+    background: #555;
+}
+.del { background: #e74c3c; }
+.edit { background: #f39c12; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🔗 我的网址导航</h2>
+
+    <input type="text" id="name" placeholder="网站名称（如：百度）">
+    <input type="text" id="url" placeholder="网站链接（如：https://www.baidu.com）">
+    <button onclick="addSite()">添加</button>
+
+    <div id="siteList"></div>
+</div>
+
+<script>
+let sites = JSON.parse(localStorage.getItem("sites")) || [];
+
+function saveData(){ localStorage.setItem("sites", JSON.stringify(sites)); }
+
+function render(){
+    const list = document.getElementById("siteList");
+    list.innerHTML = "";
+    sites.forEach((site, i) => {
+        list.innerHTML += `
+            <div class="site-item">
+                <a href="${site.url}" target="_blank">${site.name}</a>
+                <div class="action-btns">
+                    <button class="edit" onclick="editSite(${i})">编辑</button>
+                    <button class="del" onclick="deleteSite(${i})">删除</button>
+                </div>
+            </div>
+        `;
+    });
+    saveData();
+}
+
+function addSite(){
+    let name = document.getElementById("name").value.trim();
+    let url = document.getElementById("url").value.trim();
+    if(!name || !url) return alert("请输入完整信息");
+    if(!url.startsWith("http")) url = "https://" + url;
+    sites.push({name, url});
+    render();
+}
+
+function deleteSite(i){ sites.splice(i,1); render(); }
+
+function editSite(i){
+    const newName = prompt("修改名称", sites[i].name);
+    const newUrl = prompt("修改网址", sites[i].url);
+    if(newName && newUrl){
+        sites[i] = {name:newName, url:newUrl};
+        render();
+    }
+}
+
+render();
+</script>
+</body>
+</html>
